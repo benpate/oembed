@@ -362,7 +362,7 @@ func TestClient_Fetch_ContentTypeMismatch(t *testing.T) {
 
 	// A misbehaving provider is a 502, not a 500 -- the fault is upstream.
 	assert.True(t, derp.IsBadGateway(err))
-	assert.False(t, derp.IsInternalServerError(err))
+	assert.False(t, derp.IsInternal(err))
 }
 
 func TestClient_Fetch_UnparseableResponse(t *testing.T) {
@@ -400,7 +400,7 @@ func TestClient_Fetch_InvalidResponseRejected(t *testing.T) {
 
 	_, err := client.Fetch(context.Background(), "https://example.com/video/1")
 	require.Error(t, err)
-	assert.True(t, derp.IsValidationError(err), "expected validation error, got %d", derp.ErrorCode(err))
+	assert.True(t, derp.IsValidation(err), "expected validation error, got %d", derp.ErrorCode(err))
 }
 
 func TestClient_Fetch_SSRFGuardBlocksLoopbackByDefault(t *testing.T) {
