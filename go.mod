@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/benpate/derp v0.51.0
 	github.com/benpate/remote v0.33.0
-	github.com/benpate/rosetta v0.53.0
+	github.com/benpate/rosetta v0.55.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/net v0.64.0
 )
