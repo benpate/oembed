@@ -25,6 +25,7 @@ type Client struct {
 	allowPrivateIPs bool                                      // TRUE lets fetches reach non-public IPs (tests only)
 	maxBodySize     int64                                     // cap on bytes read from any response body
 	userAgent       string                                    // User-Agent sent with every request
+	remoteOptions   []remote.Option                           // options added to every request
 	roundTripper    func(http.RoundTripper) http.RoundTripper // optional middleware wrapped around the guarded transport
 }
 
@@ -40,8 +41,11 @@ func NewClient(options ...ClientOption) Client {
 		userAgent:   defaultUserAgent,
 	}
 
+	// RULE: A nil option is skipped, because calling it would panic
 	for _, option := range options {
-		option(&result)
+		if option != nil {
+			option(&result)
+		}
 	}
 
 	return result
@@ -265,7 +269,8 @@ func (client Client) transaction(ctx context.Context, requestURL string) *remote
 		WithContext(ctx).
 		UserAgent(client.userAgent).
 		AllowPrivateIPs(client.allowPrivateIPs).
-		MaxResponseSize(client.maxBodySize)
+		MaxResponseSize(client.maxBodySize).
+		With(client.remoteOptions...)
 
 	if client.roundTripper != nil {
 		transaction.WithRoundTripper(client.roundTripper)

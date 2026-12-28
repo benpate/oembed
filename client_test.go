@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/benpate/derp"
+	"github.com/benpate/remote"
 	"github.com/benpate/rosetta/loose"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -764,5 +765,56 @@ func TestClient_LinkHeaderDiscovery(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, "From Body", result.Title, "the registry endpoint should have answered")
+	})
+}
+
+// TestClient_WithRemoteOptions confirms every remote.Option reaches the page and the endpoint
+func TestClient_WithRemoteOptions(t *testing.T) {
+
+	received := make(map[string]string)
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+		received[r.URL.Path] = r.Header.Get("X-First") + "," + r.Header.Get("X-Second")
+
+		if r.URL.Path == "/page" {
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="alternate" type="application/json+oembed" href="/oembed"></head></html>`))
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(validVideoJSON())
+	}))
+
+	t.Cleanup(server.Close)
+
+	stamp := func(name string) remote.Option {
+		return remote.Option{
+			BeforeRequest: func(transaction *remote.Transaction) error {
+				transaction.Header(name, "yes")
+				return nil
+			},
+		}
+	}
+
+	client := NewClient(
+		WithAllowPrivateIPs(true),
+		WithRemoteOptions(stamp("X-First")),
+		WithRemoteOptions(stamp("X-Second")),
+	)
+
+	_, err := client.Fetch(context.Background(), server.URL+"/page")
+
+	require.NoError(t, err)
+	require.Equal(t, map[string]string{"/page": "yes,yes", "/oembed": "yes,yes"}, received)
+}
+
+// TestNewClient_NilOption confirms a nil option is skipped instead of panicking, and the others still apply
+func TestNewClient_NilOption(t *testing.T) {
+
+	require.NotPanics(t, func() {
+		client := NewClient(nil, WithUserAgent("test-agent/1.0"), nil)
+		require.Equal(t, "test-agent/1.0", client.userAgent)
 	})
 }
