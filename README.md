@@ -55,6 +55,7 @@ Discovery tolerates truncated, misnested, and outright hostile HTML, and stops a
 | `WithMaxBodySize(bytes)` | 1 MB | Cap how many bytes are read from any response body, page or endpoint. Zero or less restores the default. |
 | `WithAllowPrivateIPs(bool)` | `false` | Permit fetches to non-public addresses. **Leave this off in production** — it is the SSRF guard. Turn it on for tests against loopback servers. |
 | `WithUserAgent(string)` | `oembed-client/1.0 (+…)` | Identify yourself to providers. Some rate-limit or block unfamiliar agents, so set this to something you own. |
+| `WithRemoteOptions(options...)` | none | Add [`remote.Option`](https://github.com/benpate/remote) values, such as a signature or a trace, to every request, page or endpoint. They run last, so they can override the settings above, the private-IP guard included. An endpoint is often a third party, so never pass a credential meant for one host. |
 | `WithRoundTripper(wrap)` | none | Wrap the guarded transport with your own middleware for caching, instrumentation, or extra headers. Your wrapper receives the base transport as `next` and must delegate to it; the private-IP guard stays underneath. |
 
 ## Authoring a Response

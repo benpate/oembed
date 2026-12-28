@@ -2,6 +2,8 @@ package oembed
 
 import (
 	"net/http"
+
+	"github.com/benpate/remote"
 )
 
 // ClientOption configures a Client during NewClient.
@@ -56,6 +58,14 @@ func WithMaxBodySize(maxBytes int64) ClientOption {
 func WithUserAgent(userAgent string) ClientOption {
 	return func(client *Client) {
 		client.userAgent = userAgent
+	}
+}
+
+// WithRemoteOptions adds remote.Options to every request, for the page and for the endpoint.
+// An endpoint is often a third party, so never pass a credential that is meant for one host.
+func WithRemoteOptions(options ...remote.Option) ClientOption {
+	return func(client *Client) {
+		client.remoteOptions = append(client.remoteOptions, options...)
 	}
 }
 

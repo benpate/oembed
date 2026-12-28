@@ -92,6 +92,7 @@ type ClientOption func(*Client)
 | `WithMaxBodySize(int64)` | 1 MB | Cap bytes read from any response body, page or endpoint. **Zero or less restores the default** rather than meaning "unlimited". |
 | `WithAllowPrivateIPs(bool)` | `false` | Permit fetches to loopback, private, and link-local addresses. This is the SSRF guard — leave it off in production. Tests against `httptest` servers must set it `true`. |
 | `WithUserAgent(string)` | `oembed-client/1.0 (+…)` | Identify yourself. Some providers rate-limit or block unfamiliar agents. |
+| `WithRemoteOptions(...remote.Option)` | none | Add options, such as a signature or a trace, to every request, page or endpoint. They run last, so they can override the other settings, the private-IP guard included. **Never pass a credential meant for one host**: an endpoint is often a third party. |
 | `WithRoundTripper(func(next http.RoundTripper) http.RoundTripper)` | none | Wrap the guarded transport with caching or instrumentation middleware. Your wrapper receives the base transport as `next` and **must delegate to it**; the private-IP guard stays underneath and cannot be removed this way. |
 
 ---
