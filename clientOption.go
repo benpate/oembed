@@ -41,16 +41,17 @@ func WithAllowPrivateIPs(allow bool) ClientOption {
 	}
 }
 
-// WithMaxBodySize caps how many bytes are read from any response body. Values
-// of zero or less restore DefaultMaxBodySize.
-func WithMaxBodySize(maxBytes int64) ClientOption {
+// WithMaxResponseSize sets the largest response, in bytes, that is read. A larger one is refused.
+// A value below one restores DefaultMaxResponseSize.
+func WithMaxResponseSize(bytes int64) ClientOption {
 	return func(client *Client) {
 
-		if maxBytes <= 0 {
-			maxBytes = DefaultMaxBodySize
+		if bytes < 1 {
+			client.maxResponseSize = DefaultMaxResponseSize
+			return
 		}
 
-		client.maxBodySize = maxBytes
+		client.maxResponseSize = bytes
 	}
 }
 

@@ -52,7 +52,7 @@ Discovery tolerates truncated, misnested, and outright hostile HTML, and stops a
 | `WithRegistry(registry)` | embedded snapshot | Resolve providers against your own registry instead of the vendored `providers.json` — a fresher snapshot, or a private list. |
 | `WithMaxWidth(pixels)` | unset | Send `maxwidth` with every endpoint request, asking providers to size embeds and thumbnails to fit. Zero omits the parameter. |
 | `WithMaxHeight(pixels)` | unset | Send `maxheight` with every endpoint request. Zero omits the parameter. |
-| `WithMaxBodySize(bytes)` | 1 MB | Cap how many bytes are read from any response body, page or endpoint. Zero or less restores the default. |
+| `WithMaxResponseSize(bytes)` | 1 MB | Cap how many bytes are read from any response body, page or endpoint. Zero or less restores the default. |
 | `WithAllowPrivateIPs(bool)` | `false` | Permit fetches to non-public addresses. **Leave this off in production** — it is the SSRF guard. Turn it on for tests against loopback servers. |
 | `WithUserAgent(string)` | `oembed-client/1.0 (+…)` | Identify yourself to providers. Some rate-limit or block unfamiliar agents, so set this to something you own. |
 | `WithRemoteOptions(options...)` | none | Add [`remote.Option`](https://github.com/benpate/remote) values, such as a signature or a trace, to every request, page or endpoint. They run last, so they can override the settings above, the private-IP guard included. An endpoint is often a third party, so never pass a credential meant for one host. |

@@ -421,7 +421,7 @@ func TestClient_Fetch_SSRFGuardBlocksLoopbackByDefault(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestClient_Fetch_MaxBodySize(t *testing.T) {
+func TestClient_Fetch_MaxResponseSize(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -434,11 +434,23 @@ func TestClient_Fetch_MaxBodySize(t *testing.T) {
 	client := NewClient(
 		WithRegistry(testRegistry("https://example.com/*", server.URL+"/oembed")),
 		WithAllowPrivateIPs(true),
-		WithMaxBodySize(10),
+		WithMaxResponseSize(10),
 	)
 
 	_, err := client.Fetch(context.Background(), "https://example.com/video/1")
 	assert.Error(t, err)
+}
+
+// TestWithMaxResponseSize_BelowOneRestoresDefault confirms a cap below one restores the default,
+// even over an earlier option, and that one byte is the smallest cap
+func TestWithMaxResponseSize_BelowOneRestoresDefault(t *testing.T) {
+
+	for _, value := range []int64{0, -1} {
+		client := NewClient(WithMaxResponseSize(10), WithMaxResponseSize(value))
+		assert.Equal(t, int64(DefaultMaxResponseSize), client.maxResponseSize)
+	}
+
+	assert.Equal(t, int64(1), NewClient(WithMaxResponseSize(1)).maxResponseSize)
 }
 
 func TestClient_Fetch_RejectsNonHTTPTargets(t *testing.T) {

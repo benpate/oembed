@@ -32,7 +32,7 @@ The zero `Client{}` is not usable: it has no registry, no user agent, and a zero
 
 ### `func NewClient(options ...ClientOption) Client`
 
-Returns a client configured by the given options. **`NewClient()` with no options is a sane production client**: it uses the embedded provider registry, blocks non-public IP addresses, and caps response bodies at `DefaultMaxBodySize`.
+Returns a client configured by the given options. **`NewClient()` with no options is a sane production client**: it uses the embedded provider registry, blocks non-public IP addresses, and caps response bodies at `DefaultMaxResponseSize`.
 
 Defaults are set first and options applied after, so any option overrides them. `WithRegistry` fully replaces the default — passing an empty `Registry` gives you a client that matches no providers and falls through to discovery every time, which is a legal choice rather than a silent fallback.
 
@@ -89,7 +89,7 @@ type ClientOption func(*Client)
 | `WithRegistry(Registry)` | embedded snapshot | Resolve providers against your own registry — a fresher snapshot, or a private list. |
 | `WithMaxWidth(int)` | unset | Send `maxwidth` with every endpoint request. Zero omits the parameter. |
 | `WithMaxHeight(int)` | unset | Send `maxheight` with every endpoint request. Zero omits the parameter. |
-| `WithMaxBodySize(int64)` | 1 MB | Cap bytes read from any response body, page or endpoint. **Zero or less restores the default** rather than meaning "unlimited". |
+| `WithMaxResponseSize(int64)` | 1 MB | Cap bytes read from any response body, page or endpoint. **Zero or less restores the default** rather than meaning "unlimited". |
 | `WithAllowPrivateIPs(bool)` | `false` | Permit fetches to loopback, private, and link-local addresses. This is the SSRF guard — leave it off in production. Tests against `httptest` servers must set it `true`. |
 | `WithUserAgent(string)` | `oembed-client/1.0 (+…)` | Identify yourself. Some providers rate-limit or block unfamiliar agents. |
 | `WithRemoteOptions(...remote.Option)` | none | Add options, such as a signature or a trace, to every request, page or endpoint. They run last, so they can override the other settings, the private-IP guard included. **Never pass a credential meant for one host**: an endpoint is often a third party. |
@@ -360,7 +360,7 @@ Your page's own CSP remains the outer wall. `frame-src` should allow the player 
 
 | Constant | Value |
 |---|---|
-| `DefaultMaxBodySize` | `1 << 20` (1 MB) |
+| `DefaultMaxResponseSize` | `1 << 20` (1 MB) |
 
 ---
 

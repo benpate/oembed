@@ -23,7 +23,7 @@ type Client struct {
 	maxWidth        int                                       // default "maxwidth" parameter; zero omits it
 	maxHeight       int                                       // default "maxheight" parameter; zero omits it
 	allowPrivateIPs bool                                      // TRUE lets fetches reach non-public IPs (tests only)
-	maxBodySize     int64                                     // cap on bytes read from any response body
+	maxResponseSize int64                                     // cap on bytes read from any response body
 	userAgent       string                                    // User-Agent sent with every request
 	remoteOptions   []remote.Option                           // options added to every request
 	roundTripper    func(http.RoundTripper) http.RoundTripper // optional middleware wrapped around the guarded transport
@@ -31,14 +31,14 @@ type Client struct {
 
 // NewClient returns a Client configured by the given options. With no options
 // it uses the embedded provider registry, blocks non-public IP addresses, and
-// caps response bodies at DefaultMaxBodySize.
+// caps response bodies at DefaultMaxResponseSize.
 func NewClient(options ...ClientOption) Client {
 
 	// Defaults first, so an option can override any of them.
 	result := Client{
-		registry:    defaultRegistry,
-		maxBodySize: DefaultMaxBodySize,
-		userAgent:   defaultUserAgent,
+		registry:        defaultRegistry,
+		maxResponseSize: DefaultMaxResponseSize,
+		userAgent:       defaultUserAgent,
 	}
 
 	// RULE: A nil option is skipped, because calling it would panic
@@ -269,7 +269,7 @@ func (client Client) transaction(ctx context.Context, requestURL string) *remote
 		WithContext(ctx).
 		UserAgent(client.userAgent).
 		AllowPrivateIPs(client.allowPrivateIPs).
-		MaxResponseSize(client.maxBodySize).
+		MaxResponseSize(client.maxResponseSize).
 		With(client.remoteOptions...)
 
 	if client.roundTripper != nil {

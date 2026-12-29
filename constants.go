@@ -50,10 +50,10 @@ const formatToken = "{format}"
  * Client Constants
  ******************************************/
 
-// DefaultMaxBodySize is the default cap (1MB) on response bodies read by the
+// DefaultMaxResponseSize is the default cap (1MB) on response bodies read by the
 // Client — generous for oEmbed documents, which are small, and for the HTML
 // head section that discovery reads.
-const DefaultMaxBodySize = 1 << 20
+const DefaultMaxResponseSize = 1 << 20
 
 // defaultUserAgent identifies this library in outbound requests when the
 // caller has not set one via WithUserAgent.
