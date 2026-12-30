@@ -56,7 +56,7 @@ Exactly `Fetch`, minus the page request — for crawlers and link-preview servic
 
 - `pageURL` does double duty: relative discovery references resolve against it, **and** it is the target URL sent to the endpoint.
 - `header` should be the response's own header so `Link`-header discovery works. **`nil` is valid** and simply skips that step, which is what mocks and tests usually want. The full RFC 8288 grammar is handled: commas inside `<uri>` and quoted parameters, quoted-pair escapes, case-insensitive `rel`/`type`, first-occurrence-wins.
-- `reader` is read only as far as `</head>`.
+- `reader` is read only as far as `</head>`. A `nil` reader is an **internal** error, but only when discovery reaches the HTML: a registry or `Link` header match never reads it.
 
 Note that this still makes one outbound request — to the *endpoint* — so the SSRF guard and body cap remain in force.
 
@@ -374,6 +374,7 @@ Every error is a [`derp`](https://github.com/benpate/derp) error carrying a loca
 | **NotFound** | No oEmbed endpoint could be resolved for the target — by registry, `Link` header, or HTML discovery. |
 | **BadRequest** | A URL's scheme is not `http(s)`, a URL has no host, or an endpoint declares an unrecognized format. |
 | **Internal** | The endpoint's response `Content-Type` contradicts the format we requested. |
+| **Internal** | `FetchHTML` had to read the HTML but its reader was `nil`, or `WriteResponse` was handed a `nil` `ResponseWriter`. |
 | **NotImplemented** | `WriteResponse` was handed a format that is neither JSON nor XML — the spec's 501 case. |
 | **Validation** | `Response.Validate()` rejected a document you authored. |
 
