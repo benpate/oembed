@@ -105,51 +105,23 @@ func extractIframe(providerHTML string) (EmbedIframe, bool) {
 func soleIframeNode(root *html.Node) (*html.Node, bool) {
 
 	var iframe *html.Node
-	clean := true
 
-	var walk func(node *html.Node)
-	walk = func(node *html.Node) {
+	for node := range root.Descendants() {
 
-		if !clean {
-			return
+		if isIgnorableNode(node) {
+			continue
 		}
 
-		switch node.Type {
-
-		case html.ElementNode:
-			switch node.Data {
-
-			// The parser's own wrapper elements are structural, not content.
-			case "html", "head", "body":
-
-			case "iframe":
-				if iframe != nil {
-					clean = false // more than one iframe
-					return
-				}
-				iframe = node
-
-			default:
-				clean = false // any other element disqualifies
-				return
-			}
-
-		case html.TextNode:
-			if strings.TrimSpace(node.Data) != "" {
-				clean = false // non-whitespace text disqualifies
-				return
-			}
+		// RULE: Content alongside the iframe disqualifies the whole document
+		if iframe != nil {
+			return nil, false
 		}
 
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			walk(child)
+		if !isIframeNode(node) {
+			return nil, false
 		}
-	}
 
-	walk(root)
-
-	if !clean {
-		return nil, false
+		iframe = node
 	}
 
 	if iframe == nil {
@@ -157,6 +129,27 @@ func soleIframeNode(root *html.Node) (*html.Node, bool) {
 	}
 
 	return iframe, true
+}
+
+// isIgnorableNode returns TRUE if the node is the parser's own wrapper element,
+// blank text, or a node that never renders, such as a comment.
+func isIgnorableNode(node *html.Node) bool {
+
+	switch node.Type {
+
+	case html.ElementNode:
+		return node.Data == "html" || node.Data == "head" || node.Data == "body"
+
+	case html.TextNode:
+		return strings.TrimSpace(node.Data) == ""
+	}
+
+	return true
+}
+
+// isIframeNode returns TRUE if the node is an <iframe> element
+func isIframeNode(node *html.Node) bool {
+	return node.Type == html.ElementNode && node.Data == "iframe"
 }
 
 // attributeInt parses a positive integer attribute, returning 0 for junk.
