@@ -245,13 +245,13 @@ The response document is the same type in both directions, so the builders live 
 A response of the given type with `Version` pre-stamped.
 
 ### `func NewLink(title string) Response`
-### `func NewPhoto(url string, width, height int) Response`
-### `func NewVideo(html string, width, height int) Response`
-### `func NewRich(html string, width, height int) Response`
+### `func NewPhoto(url string, width int, height int) Response`
+### `func NewVideo(html string, width int, height int) Response`
+### `func NewRich(html string, width int, height int) Response`
 
 Valid-by-construction builders: each stamps the version, the type, and that type's required fields, so a correctly-constructed value cannot be spec-invalid.
 
-### `func (*Response) SetThumbnail(url string, width, height int)`
+### `func (*Response) SetThumbnail(url string, width int, height int)`
 
 Stamps all three thumbnail fields **together**, so the spec's all-or-none rule cannot be broken piecemeal. An empty `url` is a no-op — a record without an icon simply has no thumbnail. A `nil` receiver is also a no-op.
 
