@@ -337,7 +337,7 @@ Zero allocations survived: a `[16]int` stack buffer gathers the candidates and `
 3. *ASCII only, on both sides.* **New.** `(?i)` folds some ASCII letters onto non-ASCII runes — `s` matches U+017F LATIN SMALL LETTER LONG S, `k` matches U+212A KELVIN SIGN — where `strings.ToLower` does not. A non-ASCII authority on either side therefore cannot be keyed and takes `findLinear`. (`hazard 5`)
 4. *No `:` or `/` in a pattern's scheme.* **New.** Such a scheme can match candidate text containing `://` — `:*//` does, when the wildcard expands to nothing — so the candidate's first `://` would not be the one the pattern split on and the two authorities would disagree. No real provider scheme does this; 0 patterns in the snapshot are affected. (`hazard 6`)
 
-**`scopeguard` reports one false positive** in `Registry.add`: moving `index := len(registry.matchers)` into the switch header reads it *after* the append and files every matcher one slot past itself. Applying the suggestion silences the linter and fails four tests; the RULE comment in the code says so.
+**`scopeguard` is clean.** `Registry.add` reads `index` in the switch header and appends the matcher *after* the switch. Appending first would file every matcher one slot past itself; the RULE comment in the code says so.
 
 **Phase 2 (lazy per-bucket compilation) was NOT done**, per the design's own recommendation. It would trade away the property that `Registry` is immutable and copyable with no synchronization, to save a boot cost nobody has complained about.
 

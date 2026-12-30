@@ -90,14 +90,9 @@ func NewRegistry(providers []Provider) Registry {
 // key, so every matcher lands in exactly one lookup bucket.
 func (registry *Registry) add(matcher schemeMatcher, key hostKey) {
 
-	// RULE: read the index BEFORE the append. Folding this into the switch
-	// below (scopeguard suggests it) would read it after, filing every
-	// matcher one slot past itself.
-	index := len(registry.matchers)
-
-	registry.matchers = append(registry.matchers, matcher)
-
-	switch key.kind {
+	// RULE: File the index BEFORE appending the matcher. Appending first would
+	// file every matcher one slot past itself.
+	switch index := len(registry.matchers); key.kind {
 
 	case hostKeyExact:
 		registry.byAuthority[key.value] = append(registry.byAuthority[key.value], index)
@@ -108,6 +103,8 @@ func (registry *Registry) add(matcher schemeMatcher, key hostKey) {
 	default:
 		registry.alwaysCheck = append(registry.alwaysCheck, index)
 	}
+
+	registry.matchers = append(registry.matchers, matcher)
 }
 
 // defaultRegistry is the compiled form of the embedded providers.json

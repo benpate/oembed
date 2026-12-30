@@ -43,7 +43,7 @@ Four exactness rules hold the equivalence up, and each one breaks silently — a
 - **Only pure-ASCII authorities are bucketed, on both sides.** `(?i)` folds some ASCII letters onto non-ASCII runes (`s` matches U+017F, `k` matches U+212A KELVIN SIGN) where `strings.ToLower` does not, so anything else takes `findLinear`.
 - **A pattern whose scheme carries `:` or `/` is never bucketed.** Such a scheme can match text containing `://`, so the candidate's first `://` would not be the one the pattern split on, and the two authorities would disagree.
 
-`scopeguard` reports that `index` in `Registry.add` can move into the switch header. **It cannot** — that reads `len(registry.matchers)` after the append and files every matcher one slot past itself. Four tests catch it; the suggestion is a false positive.
+`Registry.add` files the matcher's index **before** it appends the matcher. Appending first reads `len(registry.matchers)` one too high and files every matcher one slot past itself, which the tests catch.
 
 ## Wildcard scope is a security boundary
 
