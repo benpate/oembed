@@ -25,6 +25,8 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     # setup-go sets GOTOOLCHAIN=local, so the runner must satisfy go.mod exactly; a pinned
     # "1.26.x" resolves to the runner's cached 1.26.9 and refuses any newer directive.
