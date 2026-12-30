@@ -24,6 +24,11 @@ func discover(reader io.Reader, baseURL string) ([]Endpoint, error) {
 
 	const location = "oembed.discover"
 
+	// RULE: A nil reader has no HTML to scan, and reading it would panic
+	if reader == nil {
+		return nil, derp.Internal(location, "Reader must not be nil")
+	}
+
 	// Parse the base URL that relative hrefs resolve against.
 	base, err := url.Parse(baseURL)
 

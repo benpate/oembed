@@ -403,6 +403,15 @@ func TestResponse_SetThumbnail(t *testing.T) {
 		assert.Zero(t, response.ThumbnailHeight)
 		assert.NoError(t, response.Validate())
 	})
+
+	t.Run("nil receiver is a no-op", func(t *testing.T) {
+
+		var response *Response
+
+		assert.NotPanics(t, func() {
+			response.SetThumbnail("https://example.com/thumb.png", 300, 200)
+		})
+	})
 }
 
 func TestWriteResponse(t *testing.T) {
@@ -451,6 +460,14 @@ func TestWriteResponse(t *testing.T) {
 
 		require.Error(t, err)
 		assert.Zero(t, recorder.Body.Len(), "an invalid document must not reach the wire")
+	})
+
+	t.Run("nil writer is an error", func(t *testing.T) {
+
+		err := WriteResponse(nil, NewLink("Nowhere To Go"), FormatJSON)
+
+		require.Error(t, err)
+		assert.Equal(t, http.StatusInternalServerError, derp.ErrorCode(err))
 	})
 
 	t.Run("unsupported format writes nothing", func(t *testing.T) {

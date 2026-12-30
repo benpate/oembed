@@ -296,6 +296,39 @@ func TestClient_FetchHTML(t *testing.T) {
 		assert.True(t, derp.IsNotFound(err))
 	})
 
+	t.Run("nil reader is an error when discovery needs it", func(t *testing.T) {
+
+		result, err := emptyRegistryClient.FetchHTML(context.Background(), "https://example.com/page", nil, nil)
+
+		require.Error(t, err)
+		assert.Equal(t, http.StatusInternalServerError, derp.ErrorCode(err))
+		assert.Equal(t, Response{}, result)
+	})
+
+	t.Run("nil reader is fine on a registry hit", func(t *testing.T) {
+
+		client := NewClient(
+			WithRegistry(testRegistry("https://example.com/video/*", server.URL+"/oembed", "json")),
+			WithAllowPrivateIPs(true),
+		)
+
+		result, err := client.FetchHTML(context.Background(), "https://example.com/video/1", nil, nil)
+
+		require.NoError(t, err)
+		assert.Equal(t, "Test Video", result.Title)
+	})
+
+	t.Run("nil reader is fine when the Link header answers", func(t *testing.T) {
+
+		header := http.Header{}
+		header.Set("Link", "<"+server.URL+`/oembed>; rel="alternate"; type="application/json+oembed"`)
+
+		result, err := emptyRegistryClient.FetchHTML(context.Background(), "https://example.com/page", header, nil)
+
+		require.NoError(t, err)
+		assert.Equal(t, "Test Video", result.Title)
+	})
+
 	t.Run("invalid page url is rejected before reading", func(t *testing.T) {
 
 		page := `<head><link rel="alternate" type="application/json+oembed" href="` + server.URL + `/oembed"></head>`

@@ -253,13 +253,14 @@ Valid-by-construction builders: each stamps the version, the type, and that type
 
 ### `func (*Response) SetThumbnail(url string, width, height int)`
 
-Stamps all three thumbnail fields **together**, so the spec's all-or-none rule cannot be broken piecemeal. An empty `url` is a no-op — a record without an icon simply has no thumbnail.
+Stamps all three thumbnail fields **together**, so the spec's all-or-none rule cannot be broken piecemeal. An empty `url` is a no-op — a record without an icon simply has no thumbnail. A `nil` receiver is also a no-op.
 
 ### `func WriteResponse(w http.ResponseWriter, response Response, format string) error`
 
 Validates, encodes, and writes with the correct `Content-Type`, in one call.
 
 - `format` is `FormatJSON`, `FormatXML`, or `""` (meaning JSON). Anything else is a **not-implemented** error, matching the spec's 501 rule.
+- A `nil` `ResponseWriter` is an **internal** error.
 - **Validates first**: a spec-invalid document is an error with *nothing written*.
 - **Encodes before touching the `ResponseWriter`**: an encoding failure never leaves a half-written 200 behind.
 - Content types are `application/json; charset=utf-8` and `text/xml; charset=utf-8` (§2.3.1).

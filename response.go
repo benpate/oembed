@@ -131,11 +131,16 @@ func NewRich(html string, width int, height int) Response {
 	return result
 }
 
-// SetThumbnail stamps all three thumbnail fields together, so the spec's
-// all-or-none thumbnail rule cannot be violated piecemeal. An empty url is a
-// no-op: a record without an icon simply has no thumbnail.
+// SetThumbnail sets all three thumbnail fields together, as the spec's all-or-none rule requires.
+// An empty url or a nil Response is a no-op.
 func (response *Response) SetThumbnail(url string, width int, height int) {
 
+	// RULE: A nil Response has nowhere to store the thumbnail
+	if response == nil {
+		return
+	}
+
+	// A record without an icon simply has no thumbnail
 	if url == "" {
 		return
 	}
@@ -156,6 +161,11 @@ func (response *Response) SetThumbnail(url string, width int, height int) {
 func WriteResponse(w http.ResponseWriter, response Response, format string) error {
 
 	const location = "oembed.WriteResponse"
+
+	// RULE: A nil ResponseWriter has nowhere to send the document
+	if w == nil {
+		return derp.Internal(location, "ResponseWriter must not be nil")
+	}
 
 	// RULE: never serve a spec-invalid document
 	if err := response.Validate(); err != nil {
